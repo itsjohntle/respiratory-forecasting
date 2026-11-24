@@ -66,6 +66,11 @@ def test_wis_rejects_decreasing_values():
     with pytest.raises(ValueError):
         wis(LEVELS, values, 3.0)
 
+def test_wis_rejects_duplicate_levels():
+    levels = [0.025, 0.25, 0.5, 0.5, 0.975]
+    with pytest.raises(ValueError):
+        wis(levels, FLU_VALUES, 3.0)
+
 
 def test_wis_rejects_mismatched_lengths():
     values = [1.5, 2.5, 3.0, 3.5]
