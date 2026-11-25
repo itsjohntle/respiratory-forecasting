@@ -1,6 +1,6 @@
 import pytest
 
-from respfc.evaluate.scoring import wis
+from respfc.evaluate.scoring import wis, interval_score
 
 LEVELS = [0.025, 0.25, 0.5, 0.75, 0.975]
 FLU_VALUES = [1.5, 2.5, 3.0, 3.5, 5.0]
@@ -76,3 +76,16 @@ def test_wis_rejects_mismatched_lengths():
     values = [1.5, 2.5, 3.0, 3.5]
     with pytest.raises(ValueError):
         wis(LEVELS, values, 3.0)
+
+# --- Interval Score tests ---
+
+def test_interval_score_inside_is_width():
+    assert interval_score(2.5, 3.5, 3.2, 0.5) == pytest.approx(1.0)
+
+
+def test_interval_score_above_adds_penalty():
+    assert interval_score(2.5, 3.5, 4.0, 0.5) == pytest.approx(3.0)
+
+
+def test_interval_score_below_adds_penalty():
+    assert interval_score(2.5, 3.5, 2.1, 0.5) == pytest.approx(2.6)
