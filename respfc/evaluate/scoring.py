@@ -10,6 +10,23 @@ def _sort_quantiles(levels, values):
 
     return levels, values
 
+def interval_score(lower, upper, y, alpha):
+    """Interval score against truth y."""
+
+    # IS = (upper - lower) + (2 / alpha) * miss
+    
+    width = upper - lower
+
+    if y > upper:
+        miss = y - upper
+    elif y < lower:
+        miss = lower - y
+    else:
+        miss = 0
+
+    penalty = (2 / alpha) * miss
+
+    return width + penalty
 
 def wis(levels, values, y):
     """Weighted interval score of a quantile forecast against truth y."""
