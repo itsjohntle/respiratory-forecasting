@@ -77,6 +77,12 @@ def test_wis_rejects_mismatched_lengths():
     with pytest.raises(ValueError):
         wis(LEVELS, values, 3.0)
 
+def test_wis_rejects_missing_upper_level():
+    levels = [0.025, 0.25, 0.5, 0.75]
+    values = [1.5, 2.5, 3.0, 3.5]
+    with pytest.raises(ValueError):
+        wis(levels, values, 3.2)
+
 # --- Interval Score tests ---
 
 def test_interval_score_inside_is_width():
