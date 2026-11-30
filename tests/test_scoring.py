@@ -83,6 +83,52 @@ def test_wis_rejects_missing_upper_level():
     with pytest.raises(ValueError):
         wis(levels, values, 3.2)
 
+def test_wis_rejects_missing_lower_level():
+    levels = [0.25, 0.5, 0.75, 0.975]
+    values = [2.5, 3.0, 3.5, 5.0]
+    with pytest.raises(ValueError, match="no matching level"):
+        wis(levels, values, 3.2)
+
+
+def test_wis_rejects_missing_lower_level_mid_list():
+    levels = [0.025, 0.5, 0.75, 0.975]
+    values = [1.5, 3.0, 3.5, 5.0]
+    with pytest.raises(ValueError, match="no matching level"):
+        wis(levels, values, 3.2)
+
+
+@pytest.mark.parametrize("bad_level", [0.0, 1.0, -0.1, 1.2])
+def test_wis_rejects_out_of_range_levels(bad_level):
+    levels = [bad_level, 0.25, 0.5, 0.75, 0.975]
+    with pytest.raises(ValueError):
+        wis(levels, FLU_VALUES, 3.0)
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf")])
+def test_wis_rejects_non_finite_values(bad):
+    values = [1.5, 2.5, bad, 3.5, 5.0]
+    with pytest.raises(ValueError):
+        wis(LEVELS, values, 3.0)
+
+
+@pytest.mark.parametrize("bad_y", [float("nan"), "abc", None])
+def test_wis_rejects_bad_truth(bad_y):
+    with pytest.raises(ValueError):
+        wis(LEVELS, FLU_VALUES, bad_y)
+
+
+def test_wis_rejects_non_numeric_levels():
+    levels = [0.025, "a", 0.5, 0.75, 0.975]
+    with pytest.raises(ValueError):
+        wis(levels, FLU_VALUES, 3.0)
+
+
+def test_wis_rejects_near_duplicate_levels():
+    levels = [0.025, 0.25, 0.5, 0.5000000001, 0.975]
+    with pytest.raises(ValueError):
+        wis(levels, FLU_VALUES, 3.0)
+
+
 # --- Interval Score tests ---
 
 def test_interval_score_inside_is_width():
@@ -95,3 +141,14 @@ def test_interval_score_above_adds_penalty():
 
 def test_interval_score_below_adds_penalty():
     assert interval_score(2.5, 3.5, 2.1, 0.5) == pytest.approx(2.6)
+
+
+@pytest.mark.parametrize("bad_alpha", [0.0, 1.0, -0.5, 1.5])
+def test_interval_score_rejects_bad_alpha(bad_alpha):
+    with pytest.raises(ValueError):
+        interval_score(2.5, 3.5, 3.0, bad_alpha)
+
+
+def test_interval_score_rejects_lower_above_upper():
+    with pytest.raises(ValueError):
+        interval_score(3.5, 2.5, 3.0, 0.5)

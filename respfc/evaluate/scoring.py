@@ -1,5 +1,5 @@
-import math
 from itertools import pairwise
+import math
 
 
 def _to_floats(name, items):
@@ -78,6 +78,11 @@ def wis(levels, values, y):
     # Weighted Interval Scoring
 
     lookup = dict(zip(levels, values))
+
+    for level in levels:
+        partner = round(1 - level, 6)
+    if partner not in lookup:
+        raise ValueError(f"Level {level} has no matching level {partner}")
 
     wis_score = 0.5 * abs(y - lookup[0.5])
     K = 0
