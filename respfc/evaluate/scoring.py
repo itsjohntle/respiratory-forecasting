@@ -93,9 +93,6 @@ def wis(levels, values, y):
 
         upper_level = round(1 - level, 6)
 
-        if upper_level not in lookup:
-            raise ValueError(f"Level {level} has no matching upper level {upper_level}")
-
         alpha = 2 * level
 
         IS = interval_score(lookup[level], lookup[upper_level], y, alpha)
