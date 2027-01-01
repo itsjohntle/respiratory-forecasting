@@ -1,6 +1,6 @@
 import pytest
 
-from respfc.evaluate.scoring import wis, interval_score
+from respfc.evaluate.scoring import interval_score, wis
 
 LEVELS = [0.025, 0.25, 0.5, 0.75, 0.975]
 FLU_VALUES = [1.5, 2.5, 3.0, 3.5, 5.0]
